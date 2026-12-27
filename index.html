@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>단편소설 도장판</title>
+<meta name="claude:search" content="한국 단편소설 여섯 편을 읽고 도장을 모으는 학급 독서 웹앱. 학생이 학년, 반, 번호, 이름을 적고 들어와 한 쪽을 읽을 때마다 문제를 풀고, 작품마다 퀴즈 10문제와 감상을 제출하면 붉은 도장이 찍힌다. 활동은 자동으로 기록되어 엑셀 파일로 받을 수 있다. 쪽빛 바탕의 독서 기록장, 독후 활동 앱.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10192c);--panel:light-dark(#ffffff,#18253f);--ink:light-dark(#14213a,#e9eefa);--sub:light-dark(#4d5a75,#aebbd6);--line:light-dark(#c9d3e6,#33446a);--blue:light-dark(#1f4f9e,#1b3f7d);--link:light-dark(#1f4f9e,#9cc0ff);--soft:light-dark(#e6eefb,#20315a);--red:#cf3222;--redt:light-dark(#b92818,#ff9c8c);--ok:light-dark(#17693f,#83d9a9);--gold:#ffd25e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3{font-family:"Gowun Batang","Batang",serif;line-height:1.2;margin:0}p{margin:0}h1:focus,h2:focus{outline:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:46px;padding:8px 20px;border-radius:10px;border:1.5px solid var(--link);background:transparent;color:var(--link);font-weight:500}
+button.go{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}button:disabled{opacity:.5;cursor:default}
+button.txt{border:0;padding:8px 6px;text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;box-shadow:0 0 0 2px #14213a}
+.wrap{max-width:1120px;margin:auto;padding-inline:max(16px,4vw)}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.err{color:var(--redt);font-weight:500}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.enter{min-height:100vh;background:var(--blue);color:#fff;display:grid;grid-template-rows:auto 1fr}
+.enter .scene{width:100%;height:clamp(210px,44vh,430px);display:block}
+.enter form{width:min(720px,100% - 32px);margin:26px auto 34px;display:grid;gap:16px;align-content:start}.err:empty{display:none}
+.enter h1{font-size:clamp(32px,6vw,50px)}.enter p{max-width:36em}
+.cells{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,2.4fr);background:#fff;border:2px solid #cf3222;border-radius:4px;color:#14213a}
+.cells label{padding:8px 10px 6px;font-size:14px;color:#8f2417;border-right:1px solid #e8a79f}.cells label:last-child{border:0}
+.cells input{display:block;width:100%;border:0;background:none;color:#14213a;font:700 24px/1.4 "Gowun Batang",serif;padding:2px 0;min-height:44px;text-align:center;-moz-appearance:textfield}
+.cells input::-webkit-inner-spin-button{appearance:none}
+.enter .err{color:#ffe08a}.enter .txt{color:#fff}
+@media(max-width:560px){.cells{grid-template-columns:repeat(3,minmax(0,1fr))}.cells label:nth-child(3){border-right:0}.cells label:last-child{grid-column:1/-1;border-top:1px solid #e8a79f}}
+</style>
+<main id="app"><div class="enter"><div></div><form><h1>단편소설 도장판</h1><p>책장을 펴는 중입니다.</p></form></div></main>
+<style>
+.top{background:var(--blue);color:#fff}.top .wrap{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding-block:8px}.top b{font:700 19px "Gowun Batang",serif}.top .sp{flex:1}.top button{color:#fff;border-color:#ffffff88}
+#stat{font-size:14px;color:#dfe9ff}#stat.bad{color:#ffe08a;font-weight:700}
+.board{background:var(--blue);color:#fff;padding-block:18px 34px}.board h1{font-size:clamp(30px,5vw,44px)}.board p{margin:8px 0 18px;color:#e4ecff}
+.slots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;background:#fff;color:#14213a;border-radius:6px;padding:18px 16px;box-shadow:0 8px 0 #0003}
+.slot{text-align:center;font-size:14px}.slot svg{width:100%;max-width:140px;display:block;margin:auto}
+@media(max-width:700px){.slots{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:34px 26px;padding-block:36px 56px}
+.book{display:flex;flex-direction:column;gap:9px}.book svg{width:100%;display:block;border-radius:6px}.book h2{font-size:25px;margin-top:6px}.book h2 small{font:400 15px "IBM Plex Sans KR",sans-serif;color:var(--sub);margin-left:6px}
+.book p{color:var(--ink)}.book .m{color:var(--sub);font-size:15px;margin-top:auto}.bar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--red)}
+.shelfh{font-size:26px;padding-top:34px}
+.read{max-width:720px;margin:auto;padding:22px 18px 80px}.read .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;color:var(--sub)}.read .hd button{min-width:46px;padding:6px}
+.text{font-family:"Gowun Batang","Batang",serif;font-size:var(--fs,18px);line-height:1.95;padding:20px 0 28px;word-break:normal}.text p{text-indent:1em;margin-bottom:.35em}.text .sec{text-indent:0;text-align:center;color:var(--redt);font-weight:700;margin:1em 0}
+.note{border-top:1px solid var(--line);padding:12px 0;color:var(--sub)}
+.q{border:2px solid var(--link);border-radius:12px;padding:20px 18px;background:var(--panel)}.q h2{font-size:21px;line-height:1.45;margin-bottom:14px}
+.opts{display:grid;gap:9px}.opts button{text-align:left;color:var(--ink);border-color:var(--line);background:var(--bg);display:flex;gap:10px;font-weight:400;padding:11px 14px;opacity:1}.opts button b{color:var(--link)}.opts button::after{margin-left:auto;font-weight:700;flex:none}
+.opts .y{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}.opts .y::after{content:"맞음";color:var(--ok)}.opts .n{border-color:var(--redt);color:var(--sub)}.opts .n::after{content:"아님";color:var(--redt)}
+.fb{margin:14px 0 0;padding:12px 14px;background:var(--soft);border-radius:8px}.nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:20px}
+.f{display:grid;gap:7px;margin:24px 0}.f label{font:700 19px "Gowun Batang",serif}.f small{color:var(--sub);font-size:14.5px}.f textarea{width:100%;min-height:118px;padding:13px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);font:16px/1.8 "Gowun Batang",serif;resize:vertical}
+.chips{display:grid;gap:7px}.chips button{font:15px/1.6 "Gowun Batang",serif;text-align:left;border:1px dashed var(--link);background:var(--soft);color:var(--ink)}
+.done{text-align:center}.done>svg{width:min(270px,70vw);animation:thump .5s cubic-bezier(.2,1.6,.5,1)}@keyframes thump{0%{transform:scale(2.1) rotate(9deg);opacity:0}60%{transform:scale(.94);opacity:1}}
+dl{text-align:left;margin:24px 0}dt{font:700 17px "Gowun Batang",serif;margin-top:16px}dd{margin:4px 0 0;white-space:pre-wrap}
+#clip{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9;box-shadow:0 5px 18px #0006;max-width:calc(100vw - 32px)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:10;background:#14213a;color:#fff;border:1px solid #fff5;padding:10px 18px;border-radius:10px;width:max-content;max-width:calc(100vw - 32px)}
+.tch{padding-block:26px 60px}.tch h1{font-size:32px;margin-bottom:8px}.tch select,.tch input{min-height:46px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);padding:6px 12px}.tch .row{margin:16px 0}
+.st{border-top:1px solid var(--line)}.st summary{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,2.2fr) 74px;gap:12px;align-items:center;padding:12px 4px;cursor:pointer;list-style:none}.st summary::-webkit-details-marker{display:none}.st b small{display:block;font-weight:400;color:var(--sub);font-size:14px}
+.dots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.dots i{font-style:normal;font-size:13px;text-align:center;border-radius:6px;border:1px solid var(--line);color:var(--sub);padding:3px 1px;white-space:nowrap;overflow:hidden}.dots .p{background:var(--soft);color:var(--ink)}.dots .s{background:var(--red);color:#fff;border-color:var(--red)}
+.st .b{padding:0 4px 20px}.keyrow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,2.2fr) 74px;gap:12px;padding:0 4px 6px;font-size:13px;color:var(--sub)}.keyrow span span{text-align:center}
+@media(max-width:600px){.st summary,.keyrow{grid-template-columns:minmax(0,1fr) 60px}.st .dots,.keyrow .dots{grid-column:1/-1;grid-row:2}}
+</style>
+<button id="clip" class="go" hidden>이 문장 담아 두기</button>
+<div id="toast" role="status" hidden></div>
+<script>
+/* ▼▼▼ 구글 Apps Script 웹 앱 주소를 따옴표 안에 붙여 넣으세요 ▼▼▼ */
+const SHEET_URL='https://script.google.com/macros/s/AKfycby1BAuFrRZB75QymvwXgSh-Rv0yhlRSgOz20hP9X5bz1lSYzhdQWG_LsKF6nHz1smyguA/exec';
+/* ▲▲▲ 여기만 고치면 됩니다 ▲▲▲ */
+let STORIES=[];
+{
+const $=s=>document.querySelector(s), app=$('#app');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const byId=id=>STORIES.find(s=>s.id===id);
+const day=t=>{const d=new Date(t);return d.getFullYear()+'. '+(d.getMonth()+1)+'. '+d.getDate()+'.'};
+const stamp2=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes())};
+const wait=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
+
+/* ── 기기 보관함: 인터넷이 끊겨도 쓴 내용을 잃지 않게 함께 적어 둔다 ── */
+const mem={};
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return mem[k]??null}},set(k,v){mem[k]=v;try{localStorage.setItem(k,v)}catch(e){}},keys(){try{return Object.keys(localStorage)}catch(e){return Object.keys(mem)}}};
+const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}};
+const localAll=sid=>ls.keys().filter(k=>k.startsWith('cr:'+(sid?sid+':':''))).map(k=>{try{return JSON.parse(ls.get(k))}catch(e){return null}}).filter(Boolean);
+
+/* ── 저장소: 구글 시트 / Claude / 이 기기 ── */
+const gas=msg=>new Promise((ok,no)=>google.script.run.withSuccessHandler(r=>{const o=JSON.parse(r);o.error?no(new Error(o.error)):ok(o.data)}).withFailureHandler(no).api(JSON.stringify(msg)));
+const link=typeof SHEET_URL==='string'?SHEET_URL.trim():null; /* 깃허브판에서만 쓰는 구글 연결 주소 */
+const post=async msg=>{const o=await(await fetch(link,{method:'POST',body:JSON.stringify(msg)})).json();if(o.error)throw new Error(o.error);return o.data};
+const saveMsg=rec=>({op:'save',rec,row:sheetRow(rec),pages:pageRows(rec),quiz:quizRows(rec),stories:STORIES.map(s=>({id:s.id,title:s.title}))});
+const stores={
+ web:{load:sid=>wait(post({op:'load',sid}),45000),save:rec=>wait(post(saveMsg(rec)),45000)},
+ gas:{load:sid=>wait(gas({op:'load',sid}),45000),save:rec=>wait(gas(saveMsg(rec)),45000)},
+ local:{load:async()=>[],save:async()=>{},all:async()=>localAll()},
+ claude:{db:null,
+  async fetch(q){for(let i=0;i<4;i++){const s=await wait(q.get(),15000);if(!s.metadata.fromCache)return s.docs.map(d=>JSON.parse(JSON.stringify(d.data())));await new Promise(r=>setTimeout(r,1200))}throw new Error('offline')},
+  load(sid){return this.fetch(this.db.collection('records').where('sid','==',sid))},
+  save(rec){return wait(this.db.doc('records/'+rec.sid+'_'+rec.story).set(rec),20000)},
+  async all(){const u=await wait(claude.use('user'),15000).catch(()=>null);if(!u||!(await u.canEdit()))throw new Error('denied');return this.fetch(this.db.collection('records'))}}
+};
+let mode='local',store=stores.local;
+async function init(){
+ if(link!==null){mode='web';if(!link)throw new Error('nolink');STORIES=await wait(post({op:'stories'}),60000)}
+ else if(window.google&&google.script&&google.script.run){mode='gas'}
+ else if(window.claude&&claude.use){const db=await wait(claude.use('db'),20000).catch(()=>null);if(db){stores.claude.db=db;mode='claude'}}
+ store=stores[mode];
+}
+let ready=init();ready.catch(()=>{});
+
+/* ── 학생 상태 ── */
+let me=null,recs={},view={v:'enter'},note='';
+const blank=st=>({sid:me.sid,g:me.g,c:me.c,n:me.n,name:me.name,story:st.id,pa:[],cur:[],qa:[],clips:[],ver:st.ver||1,line:'',feel:'',ask:'',stamp:0,s:Date.now(),t:0});
+/* 본문과 퀴즈가 바뀐 작품: 예전 퀴즈 답과 도장은 지우고, 읽은 쪽과 쓴 글은 남긴다 */
+const migrate=r=>{const st=byId(r.story);if(st&&(r.ver||1)!==(st.ver||1)){r.ver=st.ver||1;r.pa=r.pa.slice(0,4);r.qa=[];r.cur=[];r.stamp=0}return r};
+const rec=st=>recs[st.id]||(recs[st.id]=blank(st));
+const firstOk=r=>r.pa.filter(a=>a.n===1).length, quizOk=r=>r.qa.filter(a=>a===0).length;
+const status=(st,r)=>!r||!r.t?'시작 전':r.stamp?'도장 받음':r.pa.length<st.pages.length?'읽는 중 '+r.pa.length+'/'+st.pages.length+'쪽':r.qa.length<10?'퀴즈 푸는 중':'감상 쓰는 중';
+function sheetRow(r){const st=byId(r.story);return[r.g,r.c,r.n,r.name,st.title,status(st,r),r.pa.length+' / '+st.pages.length,firstOk(r),r.qa.length?quizOk(r):'',r.line,r.feel,r.ask,(r.clips||[]).join('\n'),r.stamp?stamp2(r.stamp):'',stamp2(r.t)]}
+
+const pageRows=(r,s=byId(r.story))=>r.pa.map((a,i)=>[s.title,i+1,s.pages[i].q,s.pages[i].o[a.k],s.pages[i].o[0],a.n===1?'맞음':'틀림',a.n]);
+const quizRows=(r,s=byId(r.story))=>r.qa.map((a,i)=>[s.title,i+1,s.quiz[i].q,s.quiz[i].o[a],s.quiz[i].o[0],a===0?'맞음':'틀림']);
+const dirty=new Set();let busy=false,timer=0,fails=0;
+const setStat=(t,bad)=>{note=t;const e=$('#stat');if(e){e.textContent=t;e.className=bad?'bad':''}};
+function save(st,soon){const r=rec(st);r.t=Date.now();ls.set('cr:'+r.sid+':'+r.story,JSON.stringify(r));dirty.add(r);setStat('저장 중');clearTimeout(timer);timer=setTimeout(pump,soon?0:1200)}
+async function pump(){
+ if(busy||!dirty.size)return;busy=true;const r=[...dirty][0];dirty.delete(r);
+ try{await store.save(JSON.parse(JSON.stringify(r)));fails=0;if(!dirty.size)setStat(mode==='local'?'이 기기에 저장됨':'저장됨')}
+ catch(e){dirty.add(r);fails++;setStat('아직 저장하지 못했어요. 다시 시도하고 있어요.',true)}
+ busy=false;if(dirty.size){clearTimeout(timer);timer=setTimeout(pump,fails?Math.min(30000,2000*2**fails):300)}
+}
+addEventListener('online',()=>{fails=0;pump()});
+addEventListener('visibilitychange',()=>{if(document.hidden)pump()});
+addEventListener('beforeunload',e=>{if(dirty.size||busy){e.preventDefault();e.returnValue=''}});
+
+const hex=s=>[...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,'0')).join('');
+async function enter(f){
+ await ready.catch(()=>{ready=init();return ready});me={...f,sid:[f.g,f.c,f.n,hex(f.name.normalize('NFC'))].join('-')};recs={};
+ const remote=await store.load(me.sid);for(const r of remote)recs[r.story]=r;
+ for(const l of localAll(me.sid))if(!recs[l.story]||l.t>recs[l.story].t){recs[l.story]=l;if(mode!=='local')dirty.add(l)}
+ Object.values(recs).forEach(migrate);
+ if(dirty.size)pump();ss.set('cr-me',JSON.stringify(f));
+}
+let tt;const toast=t=>{const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,3600)};
+
+/* ── 그림 ── */
+const mule=(x,y,s,c='#5b4636')=>`<g transform="translate(${x} ${y}) scale(${s})" fill="${c}"><path d="M14 52C10 40 20 34 36 35c16 2 28 2 38-2 6-8 9-18 15-24l1-13c4 2 6 6 6 11l3-12c5 4 5 10 3 15 6 4 13 11 17 18 2 5-4 9-9 7l-13-7c-4 9-8 18-12 25-4 8-10 11-18 11H32C22 64 16 60 14 52Z"/><path d="M20 54h10l-3 20 2 18h-7l-3-18ZM34 58h9l-2 18 2 16h-7l-3-16ZM68 58h9l-1 18 3 16h-7l-4-16ZM80 54h9l1 19 4 19h-7l-6-18Z"/><path d="M15 42C6 46 5 60 7 72c4-6 5-16 11-22Z"/><circle cx="104" cy="14" r="1.8" fill="#fff"/><path d="M84 12c-5 8-9 16-14 21l6 2c6-6 10-13 13-20Z" fill="#2d211a"/><path d="M116 19l-9 6M101 9l5 17" stroke="#d9b36c" stroke-width="2" fill="none"/></g>`;
+const cart=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><g fill="#23252b">${[0,1,2,3,4,5].map(i=>`<rect x="${6+i*15}" y="14" width="13" height="16" rx="2"/>`).join('')}${[0,1,2,3,4].map(i=>`<rect x="${13+i*15}" y="-3" width="13" height="16" rx="2"/>`).join('')}</g><path d="M0 30h100v14H0Z" fill="#9a6a3a"/><path d="M0 38h100v6H0Z" fill="#7b5029"/><path d="M98 36l58-8" stroke="#7b5029" stroke-width="5"/><circle cx="42" cy="56" r="23" fill="none" stroke="#3a2a1c" stroke-width="6"/><path d="M42 34v44M20 56h44M27 41l30 30M57 41L27 71" stroke="#3a2a1c" stroke-width="3"/></g>`;
+const slabs=(x,y,w,c1='#aeb6bf',c2='#7f8993')=>`<g><path d="M${x+w*.16} ${y+8}h${w*.1}l4 60h${-w*.12}ZM${x+w*.45} ${y+8}h${w*.1}l4 62h${-w*.12}ZM${x+w*.74} ${y+8}h${w*.1}l4 60h${-w*.12}Z" fill="${c2}"/><path d="M${x} ${y-7}q${w*.17} -7 ${w*.34} 0l-2 17q-${w*.17} 4 -${w*.33} 0Z" fill="${c1}"/><path d="M${x+w*.34} ${y-7}q${w*.17} -6 ${w*.33} 0v17q-${w*.17} 5 -${w*.33} 0Z" fill="${c1}"/><path d="M${x+w*.68} ${y-7}q${w*.17} -7 ${w*.33} 0l-2 17q-${w*.17} 4 -${w*.31} 0Z" fill="${c1}"/><path d="M${x} ${y+5}q${w*.5} 8 ${w} 0v5q-${w*.5} 7 -${w} 0Z" fill="#0002"/></g>`;
+const rain=(w,h,n,o)=>`<g stroke="#fff" stroke-opacity="${o}" stroke-width="2" stroke-linecap="round">${Array.from({length:n},(_,i)=>{const x=(i*97)%w,y=(i*61)%h;return`<path d="M${x} ${y}l-7 20"/>`}).join('')}</g>`;
+const sheaf=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 100C14 70 22 40 24 8L34 0l6 10L52-4l5 14L68 0l6 12c2 30 12 60 28 88Z" fill="#d8a548"/><path d="M52-4l5 14L68 0l6 12c2 30 12 60 28 88H62C60 60 58 30 52-4Z" fill="#b98330"/><path d="M36 100c2-24 8-40 15-40s14 16 16 40Z" fill="#4d351b"/><path d="M20 40q30 9 58 0" stroke="#7d5518" stroke-width="5" fill="none"/></g>`;
+const flower=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0v34" stroke="#2e6b4c" stroke-width="3"/><path d="M0-13l4 8 9-3-3 9 7 7-10 1-4 9-5-8-10 1 5-8-6-8 9 1Z" fill="${c}"/><circle r="3" fill="#fff"/></g>`;
+const bg=(id,a,b)=>`<defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>`;
+const art={
+sonagi:()=>bg('a1','#5a5a9c','#b7a3d6')+`<rect width="320" height="200" fill="url(#a1)"/><path d="M0 104Q60 60 130 98T320 80V200H0Z" fill="#59639a"/><path d="M0 134q90-34 180-8t140-10v84H0Z" fill="#4c7d68"/><path d="M0 172q110-22 320-6v34H0Z" fill="#3f6fae"/><g fill="#d6dbe6"><ellipse cx="50" cy="184" rx="19" ry="6"/><ellipse cx="100" cy="181" rx="19" ry="6"/><ellipse cx="152" cy="185" rx="20" ry="6"/></g><path d="M-10 0h340v24q-26 18-52 4-24 22-54 4-30 20-60 0-30 20-62 2-28 16-54-2-28 12-58-6Z" fill="#3a3c6b"/>${sheaf(196,58,1.05)}${flower(26,136,.9,'#8f6be0')}${flower(58,126,.7,'#a988ee')}${flower(150,132,.75,'#8f6be0')}${rain(320,190,34,.55)}`,
+doldari:()=>bg('a2','#ffcf8a','#ffe9c4')+`<rect width="320" height="200" fill="url(#a2)"/><path d="M0 92Q70 40 150 84T320 64V200H0Z" fill="#d98a4a"/><path d="M0 116q80-26 170-6t150-12v102H0Z" fill="#b5622f"/><path d="M0 140h320v60H0Z" fill="#2f77a8"/><path d="M20 164q40-7 80 0t80 0 80 0 60-2M0 184q40-7 80 0t80 0 80 0 80 0" stroke="#a9d8ef" stroke-width="3" fill="none"/>${slabs(24,126,272)}<path d="M268 116q4-40-2-70h12q-2 34 6 70Z" fill="#5d3c22"/><circle cx="256" cy="46" r="26" fill="#e0592f"/><circle cx="288" cy="42" r="29" fill="#c9431f"/><circle cx="270" cy="22" r="24" fill="#f07a3c"/>`,
+nosae:()=>bg('a3','#7f97b5','#dfe6ec')+`<rect width="320" height="200" fill="url(#a3)"/><g fill="#c7ccd2"><path d="M210 16h110v120H210Z"/><path d="M150 44h62v90h-62Z" fill="#aab3bd"/></g><g fill="#5f7288"><path d="M222 30h22v18h-22ZM254 30h22v18h-22ZM286 30h22v18h-22ZM222 60h22v18h-22ZM254 60h22v18h-22ZM286 60h22v18h-22ZM162 58h14v14h-14ZM186 58h14v14h-14Z"/></g><path d="M0 92l44-24 46 26v60H0Z" fill="#8a6f58"/><path d="M-6 94l50-32 52 34-6 8-46-28-46 28Z" fill="#54443a"/><rect x="28" y="106" width="20" height="24" fill="#f0c65d"/><path d="M0 200v-24L320 104v96Z" fill="#5b5f69"/><path d="M0 200v-14L320 116v10L0 196Z" fill="#747984"/><g transform="rotate(-12 160 150)">${cart(66,94,.86)}${mule(180,76,.98,'#4c3d33')}</g>`,
+isanghan:()=>`<rect width="320" height="200" fill="#e9b949"/><rect x="22" y="16" width="276" height="120" rx="4" fill="#7a4a22"/><rect x="31" y="25" width="258" height="102" fill="#1f5b4d"/><path d="M52 50h52M52 66h76M52 82h40" stroke="#e8f3ec" stroke-width="4" stroke-linecap="round" opacity=".7"/><path d="M0 172h320v28H0Z" fill="#a9702c"/><g><path d="M190 176V104q0-22 34-22t34 22v72Z" fill="#33415c"/><path d="M216 82l8 20 8-20Z" fill="#fff"/><circle cx="224" cy="56" r="25" fill="#c98f63"/><path d="M199 52q2-28 27-26 24 0 24 26-12-13-26-12-14 0-25 12Z" fill="#26211f"/><path d="M213 58q3-4 6 0M230 58q3-4 6 0M214 67q10 9 20 0" stroke="#26211f" stroke-width="2.6" fill="none" stroke-linecap="round"/></g><g><path d="M116 176v-26q0-11 19-11t19 11v26Z" fill="#8e2f25"/><ellipse cx="135" cy="112" rx="34" ry="31" fill="#e0ab7e"/><path d="M101 108q0-32 34-32t34 32q-12-14-34-14t-34 14Z" fill="#1d1a1a"/><path d="M112 102l16 7M158 102l-16 7" stroke="#1d1a1a" stroke-width="4.5"/><circle cx="123" cy="114" r="6" fill="#fff"/><circle cx="147" cy="114" r="6" fill="#fff"/><circle cx="124" cy="115" r="2.6"/><circle cx="146" cy="115" r="2.6"/><path d="M115 131q20-9 40 0" stroke="#7a2a1c" stroke-width="4" fill="none" stroke-linecap="round"/></g>`,
+hoesaek:()=>bg('a5','#9aa3ab','#d9dde0')+`<rect width="320" height="200" fill="url(#a5)"/><circle cx="66" cy="50" r="22" fill="#f3f4f4"/><path d="M0 108h320v92H0Z" fill="#66737e"/><path d="M0 126q40-7 80 0t80 0 80 0 80 0M0 184q40-7 80 0t80 0 80 0 80 0" stroke="#9fb0bc" stroke-width="3" fill="none"/><path d="M40 172q50-54 130-52t116 52q-120 24-246 0Z" fill="#c9c2b2"/><path d="M40 172q120 18 246 0-120 28-246 0Z" fill="#9d9584"/><path d="M212 134q-2-50 14-80l8 3q-14 32-8 78Z" fill="#5a4d42"/><g fill="#46584d"><path d="M230 56q-34-26-58 2 32-10 58-2Z"/><path d="M230 56q-28-6-40 30 18-22 40-30Z"/><path d="M230 56q32-26 60-2-32-8-60 2Z"/><path d="M230 56q30-2 42 32-20-22-42-32Z"/><path d="M230 56q-6-28 14-38-2 20-14 38Z"/></g><text x="84" y="164" font-family="sans-serif" font-weight="700" font-size="32" fill="#5a4d42" transform="skewX(-14) translate(38 0)">SOS</text><g><path d="M186 146h24v22h-24Z" fill="#cf3222"/><ellipse cx="198" cy="146" rx="12" ry="4" fill="#f0f0f0"/><path d="M186 154h24v7h-24Z" fill="#fff"/></g>`,
+huin:()=>bg('a6','#7cc4e8','#e6f6fb')+`<rect width="320" height="200" fill="url(#a6)"/><circle cx="270" cy="34" r="18" fill="#ffd25e"/><path d="M0 110q80-36 170-10t150-14v114H0Z" fill="#6cae62"/><path d="M0 200q30-60 150-62t170 18v44Z" fill="#3c93c4"/><path d="M40 180q30-6 60 0M130 170q30-6 60 0M200 186q30-6 60 0" stroke="#d3f0fb" stroke-width="3" fill="none"/><path d="M0 92h320v9H0Z" fill="#7a3b2d"/><g stroke="#7a3b2d" stroke-width="5">${[0,1,2,3,4,5,6,7].map(i=>`<path d="M${i*42} 100l21 20 21-20"/>`).join('')}</g><g fill="#5c2c22"><path d="M58 100h16l4 62H54ZM238 100h16l4 62h-24Z"/></g><g><path d="M196 50h24v-14h12v14h40q10 0 10 14v20h-86Z" fill="#23262d"/><path d="M196 38h26v46h-26Z" fill="#cf3222"/><rect x="202" y="46" width="14" height="14" fill="#fbe7a8"/><path d="M110 46h80v38h-80ZM24 46h80v38H24Z" fill="#33577f"/><g fill="#fbe7a8">${[32,56,80,118,142,166].map(x=>`<rect x="${x}" y="53" width="15" height="13"/>`).join('')}</g><g fill="#111">${[38,90,124,176,208,232,256,274].map(x=>`<circle cx="${x}" cy="86" r="7"/>`).join('')}</g></g><g fill="#fff" opacity=".9"><circle cx="222" cy="24" r="9"/><circle cx="204" cy="16" r="12"/><circle cx="180" cy="13" r="10"/></g>`};
+const cover=st=>`<svg viewBox="0 0 320 200" role="img" aria-label="${esc(st.title)} 그림">${art[st.id]()}</svg>`;
+const icon={sonagi:'<path d="M60 26q13 17 13 26a13 13 0 0 1-26 0q0-9 13-26Z"/><path d="M39 34q6 8 6 12a6 6 0 0 1-12 0q0-4 6-12ZM81 34q6 8 6 12a6 6 0 0 1-12 0q0-4 6-12Z"/>',doldari:'<path d="M28 38h64v9H28ZM35 50h9v13h-9ZM55 50h10v13H55ZM76 50h9v13h-9Z"/><path d="M30 31q30-12 60 0l-2 4q-28-10-56 0Z"/>',nosae:'<path d="M46 30h9v24a8 8 0 0 0 10 0V30h9v23q0 14-14 14T46 53Z"/><path d="M42 28h14v5H42ZM64 28h14v5H64Z"/>',isanghan:'<path d="M34 28h52v28H64l-9 10-1-10H34Z"/><path d="M42 36h36v3H42ZM42 44h24v3H42Z" fill="#cf3222"/>',hoesaek:'<path d="M32 60q28-18 56 0-28 9-56 0Z"/><path d="M59 54q-1-13 3-20l4 1q-4 8-3 19Z"/><path d="M63 35q-14-11-24 1 14-4 24-1ZM63 35q14-11 25 1-14-4-25-1ZM63 35q-3-10 5-13 0 8-5 13Z"/>',huin:'<path d="M33 32q14-5 27 3 13-8 27-3-6 11-20 10l-3 24-4 4-4-4-3-24q-14 1-20-10Z"/>'};
+function seal(st,on,r){const ti=esc(st.title),two=ti.length>8&&ti.includes(' ')?[ti.slice(0,ti.indexOf(' ')),ti.slice(ti.indexOf(' ')+1)]:null;if(!on)return`<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="#a9b8d3" stroke-width="2.5" stroke-dasharray="6 6"/>${(two||[ti]).map((t,i)=>`<text x="60" y="${two?56+i*20:65}" text-anchor="middle" font-family="'Gowun Batang',serif" font-size="15" fill="#5a6885">${t}</text>`).join('')}</svg>`;
+ return`<svg viewBox="0 0 120 120" role="img" aria-label="${ti} 도장"><g transform="rotate(-7 60 60)"><path d="M60 7q16-1 29 8 15 9 20 25 6 14 3 28-4 18-17 30-14 13-32 14-18 2-33-9-15-10-20-26-5-17 1-33Q18 27 32 17 45 8 60 7Z" fill="#cf3222"/><circle cx="60" cy="60" r="46" fill="none" stroke="#fff" stroke-width="2"/><g fill="#fff" ${two?'transform="translate(9 1) scale(.85)"':''}>${icon[st.id]}</g>${(two||[ti]).map((t,i)=>`<text x="60" y="${two?70+i*14.5:84}" text-anchor="middle" font-family="'Gowun Batang',serif" font-weight="700" font-size="${two?13:ti.length>6?12.5:15}" fill="#fff">${t}</text>`).join('')}<text x="60" y="97" text-anchor="middle" font-family="sans-serif" font-size="8.5" fill="#fff">${r&&r.stamp?day(r.stamp):'읽음'}</text></g></svg>`}
+const hero=()=>`<svg class="scene" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${bg('h1','#f3a86c','#ffe3b0')}${bg('h2','#4f93c9','#1f4f9e')}<rect width="1200" height="420" fill="url(#h1)"/><circle cx="860" cy="120" r="54" fill="#fff4d2"/><path d="M0 210Q180 90 380 190T760 160t440 40v220H0Z" fill="#d98f86"/><path d="M0 250q200-90 430-20t420-20 350 10v200H0Z" fill="#8a6f9f"/><path d="M0 292q220-50 330 10v118H0ZM1200 280q-230-30-330 26v114h330Z" fill="#3f7c62"/><path d="M0 330h1200v90H0Z" fill="url(#h2)"/><g stroke="#cfe7f8" stroke-width="4" fill="none" opacity=".7"><path d="M60 372q50-9 100 0t100 0M480 400q50-9 100 0t100 0M900 378q50-9 100 0t100 0"/></g>${slabs(270,310,640)}<g transform="translate(0 0)">${cart(420,206,1.34)}${mule(610,188,1.24)}</g>${sheaf(96,180,1.35)}${sheaf(190,214,1.02)}${flower(300,296,1.1,'#a57cf0')}${flower(330,300,.9,'#c3a4ff')}${flower(930,292,1.1,'#a57cf0')}<path d="M1040 300q8-70-6-130h26q-4 70 14 130Z" fill="#59361f"/><circle cx="1006" cy="146" r="48" fill="#e0592f"/><circle cx="1088" cy="140" r="56" fill="#c9431f"/><circle cx="1050" cy="98" r="46" fill="#f07a3c"/></svg>`;
+
+/* ── 화면 ── */
+const top=(t,back)=>`<header class="top"><div class="wrap">${back?`<button data-a="shelf">도장판으로</button>`:''}<b>${esc(t)}</b><span class="sp"></span><span id="stat" role="status">${esc(note)}</span>${back?'':`<span>${esc(me.g)}학년 ${esc(me.c)}반 ${esc(me.n)}번 ${esc(me.name)}</span><button data-a="out">나가기</button>`}</div></header>`;
+const shuf=q=>{let h=7;for(const c of q.q)h=(h*31+c.charCodeAt(0))>>>0;const a=[0,1,2,3];for(let i=3;i>0;i--){h=(h*1103515245+12345)>>>0;const j=(h>>>8)%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const opts=(q,tried,end)=>`<div class="opts">${shuf(q).map((k,i)=>`<button data-k="${k}" class="${end&&k===0?'y':tried.includes(k)?'n':''}" ${end||tried.includes(k)?'disabled':''}><b>${i+1}</b><span>${esc(q.o[k])}</span></button>`).join('')}</div>`;
+const fs=()=>+ls.get('cr-fs')||18;
+const V={
+enter(){return`<div class="enter">${hero()}<form id="ef" novalidate><h1>단편소설 도장판</h1><p>학년, 반, 번호, 이름을 적고 들어오세요. 다음에 똑같이 적으면 하던 곳부터 이어집니다.</p><div class="cells"><label>학년<input id="g" inputmode="numeric" maxlength="1" autocomplete="off"></label><label>반<input id="c" inputmode="numeric" maxlength="2" autocomplete="off"></label><label>번호<input id="n" inputmode="numeric" maxlength="2" autocomplete="off"></label><label>이름<input id="nm" maxlength="12" autocomplete="off"></label></div><p class="err" id="ee" role="alert"></p><div class="row"><button class="go" id="eb">입장하기</button></div></form></div>`},
+shelf(){const n=STORIES.filter(s=>recs[s.id]?.stamp).length;
+ return top('단편소설 도장판')+`<section class="board"><div class="wrap"><h1 tabindex="-1">${n===6?'도장 여섯 개를 모두 모았어요':'도장 '+n+'개를 모았어요'}</h1><p>${n===6?'읽은 작품은 언제든 다시 펼쳐 볼 수 있어요.':'소설을 끝까지 읽고 퀴즈와 감상까지 마치면 도장이 찍힙니다.'}${mode==='local'?' 지금은 이 기기에만 저장됩니다.':''}</p><div class="slots">${STORIES.map(s=>`<div class="slot">${seal(s,recs[s.id]?.stamp,recs[s.id])}</div>`).join('')}</div></div></section><div class="wrap"><h2 class="shelfh">줄거리를 보고 읽을 소설을 골라 보세요</h2><div class="shelf">${STORIES.map(s=>{const r=recs[s.id],on=r&&r.t,w=on?Math.round(((r.pa.length+r.qa.length+(r.stamp?1:0))/(s.pages.length+11))*100):0;return`<article class="book">${cover(s)}<h2>${esc(s.title)}<small>${esc(s.author)}</small></h2><p>${esc(s.plot)}</p><p class="m">${s.pages.length}쪽. ${status(s,r)}${s.note?'. '+esc(s.note):''}</p><div class="bar"><i style="width:${w}%"></i></div><button data-open="${s.id}" class="${r?.stamp?'':'go'}">${r?.stamp?'내 활동 보기':on?'이어서 하기':'읽기 시작'}</button></article>`}).join('')}</div></div>`},
+read(){const s=byId(view.id),r=rec(s),p=view.p,pg=s.pages[p],done=p<r.pa.length,cur=done?[]:r.cur,ok=done;
+ const sec=l=>/^([➊➋➌]|\d)$/.test(l);
+ return top(s.title,1)+`<article class="read" style="--fs:${fs()}px"><div class="hd"><h1 tabindex="-1" style="font:inherit">${p+1}쪽 / ${s.pages.length}쪽</h1><span><button data-a="fs-" aria-label="글자 작게">가-</button> <button data-a="fs+" aria-label="글자 크게">가+</button></span></div><div class="bar"><i style="width:${(p+1)/s.pages.length*100}%"></i></div><div class="text">${pg.t.map(l=>`<p${sec(l)?' class="sec"':''}>${esc(({'➊':'1','➋':'2','➌':'3'})[l]||l)}</p>`).join('')}</div>${s.note&&p===s.pages.length-1?`<p class="note">${esc(s.note)}</p>`:''}${view.q||done||cur.length?`<section class="q" id="q"><h2 tabindex="-1">${esc(pg.q)}</h2>${opts(pg,cur,ok)}<div class="fb" role="status" ${ok||cur.length?'':'hidden'}>${ok?'<b>'+(r.pa[p].n===1?'한 번에 맞혔어요.':'정답을 찾았어요.')+'</b> '+esc(pg.e):'그 답은 아니에요. 위의 글을 다시 살펴보고 골라 보세요.'}</div></section>`:`<button class="go" data-a="ask" style="width:100%">다 읽었어요. 문제 풀기</button>`}<div class="nav">${p?`<button data-p="${p-1}">앞쪽 보기</button>`:'<span></span>'}${ok?p<s.pages.length-1?`<button class="go" data-p="${p+1}">다음 쪽 읽기</button>`:`<button class="go" data-a="next">${r.stamp?'내 활동 보기':'퀴즈 10문제 풀기'}</button>`:''}</div></article>`},
+quiz(){const s=byId(view.id),r=rec(s),i=view.i,q=s.quiz[i],a=r.qa[i],end=a!==undefined;
+ return top(s.title,1)+`<div class="read"><div class="hd"><h1 tabindex="-1" style="font:inherit">전체 내용 퀴즈 ${i+1} / 10</h1><span>${quizOk(r)}개 맞힘</span></div><div class="bar"><i style="width:${(i+1)*10}%"></i></div><section class="q" style="margin-top:22px"><h2>${esc(q.q)}</h2>${opts(q,end&&a?[a]:[],end)}<div class="fb" role="status" ${end?'':'hidden'}><b>${a===0?'맞았어요.':'아쉬워요.'}</b> ${esc(end?q.e:'')}</div></section><div class="nav"><button data-p="0">본문 다시 읽기</button>${end?`<button class="go" data-a="qn">${i<9?'다음 문제':'감상 쓰러 가기'}</button>`:''}</div></div>`},
+write(){const s=byId(view.id),r=rec(s);const f=(id,l,h,ex='')=>`<div class="f"><label for="${id}">${l}</label><small>${h}</small>${ex}<textarea id="${id}" maxlength="1500">${esc(r[id])}</textarea></div>`;
+ return top(s.title,1)+`<div class="read"><h1 tabindex="-1" style="font-size:32px;margin-bottom:8px">읽은 마음 남기기</h1><p>퀴즈는 10문제 중 ${quizOk(r)}문제를 맞혔어요. 세 칸을 모두 쓰고 제출하면 도장이 찍힙니다.</p>${f('line','마음에 드는 문장이나 장면','그 문장이나 장면이 마음에 든 까닭도 함께 써 보세요.',r.clips.length?`<div class="chips">${r.clips.map((c,i)=>`<button data-c="${i}">${esc(c)}</button>`).join('')}</div><small>읽으면서 담아 둔 문장이에요. 누르면 아래 칸에 들어갑니다.</small>`:'')}${f('feel','간단한 소감','읽고 나서 든 생각이나 느낌을 써 보세요.')}${f('ask','질문','작가나 인물, 친구들에게 묻고 싶은 것을 써 보세요.')}<p class="err" id="we" role="alert"></p><div class="nav"><button data-p="0">본문 다시 읽기</button><button class="go" data-a="submit">${r.stamp?'고친 내용 저장하기':'제출하고 도장 받기'}</button></div></div>`},
+done(){const s=byId(view.id),r=rec(s);
+ return top(s.title,1)+`<div class="read done">${seal(s,1,r)}<h1 tabindex="-1" style="font-size:32px;margin-top:10px">${esc(s.title)}, 끝까지 읽었어요</h1><p>쪽마다 나온 문제는 ${s.pages.length}개 중 ${firstOk(r)}개를 한 번에 맞혔고, 퀴즈는 10문제 중 ${quizOk(r)}문제를 맞혔어요.</p><dl><dt>마음에 드는 문장이나 장면</dt><dd>${esc(r.line)}</dd><dt>소감</dt><dd>${esc(r.feel)}</dd><dt>질문</dt><dd>${esc(r.ask)}</dd></dl><div class="nav"><button data-p="0">본문 다시 읽기</button><button data-a="edit">감상 고치기</button><button class="go" data-a="shelf">다음 소설 고르기</button></div></div>`},
+teacher(){const T=view;if(!T.rows)return`<header class="top"><div class="wrap"><button data-a="home">처음으로</button><b>활동 기록</b></div></header><div class="wrap tch"><h1 tabindex="-1">학생 활동 보기</h1><p class="${T.err?'err':''}" role="status">${esc(T.err||(T.load?'기록을 불러오는 중입니다.':''))}</p>${T.err?'<button data-a="teacher">다시 불러오기</button>':''}</div>`;
+ const all=students(T.rows),cls=[...new Set(all.map(x=>x.g+'학년 '+x.c+'반'))],list=all.filter(x=>!T.f||x.g+'학년 '+x.c+'반'===T.f);
+ return`<header class="top"><div class="wrap"><button data-a="home">처음으로</button><b>활동 기록</b></div></header><div class="wrap tch"><h1 tabindex="-1">학생 활동 보기</h1><p>${all.length?'이름을 누르면 쓴 글과 점수가 펼쳐집니다.':'아직 활동한 학생이 없습니다. 학생이 입장해 문제를 풀면 여기에 나타납니다.'}${mode==='local'?' 이 기기에서 활동한 기록만 보입니다.':''}</p><div class="row"><label for="cf">반</label><select id="cf"><option value="">전체</option>${cls.map(c=>`<option ${c===T.f?'selected':''}>${esc(c)}</option>`).join('')}</select><button class="go" data-a="xl" ${list.length?'':'disabled'}>엑셀 파일로 받기</button><button data-a="teacher">새로 고침</button></div>${list.length?`<div class="keyrow"><span>학생</span><span class="dots">${STORIES.map(s=>`<span>${esc(s.title.slice(0,4))}</span>`).join('')}</span><span>도장</span></div>`:''}${list.map(x=>`<details class="st"><summary><b>${esc(x.name)}<small>${esc(x.g)}학년 ${esc(x.c)}반 ${esc(x.n)}번</small></b><span class="dots">${STORIES.map(s=>{const r=x.r[s.id];return r?.stamp?'<i class="s">도장</i>':r&&r.t?`<i class="p">${r.pa.length<s.pages.length?r.pa.length+'쪽':r.qa.length<10?'퀴즈':'감상'}</i>`:'<i>-</i>'}).join('')}</span><span>${STORIES.filter(s=>x.r[s.id]?.stamp).length} / 6</span></summary><div class="b">${STORIES.filter(s=>x.r[s.id]).map(s=>{const r=x.r[s.id];return`<dl><dt>${esc(s.title)}</dt><dd>${status(s,r)}. 쪽 문제 첫 시도 정답 ${firstOk(r)}/${r.pa.length}, 퀴즈 ${quizOk(r)}/${r.qa.length}</dd>${r.line?`<dt>문장이나 장면</dt><dd>${esc(r.line)}</dd>`:''}${r.feel?`<dt>소감</dt><dd>${esc(r.feel)}</dd>`:''}${r.ask?`<dt>질문</dt><dd>${esc(r.ask)}</dd>`:''}</dl>`}).join('')}</div></details>`).join('')}</div>`}
+};
+function students(rows){const m={};for(const r of rows){if(!byId(r.story))continue;const x=m[r.sid]||(m[r.sid]={g:r.g,c:r.c,n:r.n,name:r.name,r:{}});x.r[r.story]=r}return Object.values(m).sort((a,b)=>a.g-b.g||a.c-b.c||a.n-b.n||String(a.name).localeCompare(b.name,'ko'))}
+function show(v,keep){if(v)view=v;app.innerHTML=V[view.v]();$('#clip').hidden=true;if(me&&view.v!=='enter'&&view.v!=='teacher')ss.set('cr-view',JSON.stringify(view));if(!keep){scrollTo(0,0);const h=app.querySelector('h1[tabindex]');if(h)h.focus({preventScroll:true})}}
+function openStory(id){const s=byId(id),r=rec(s);if(r.stamp)show({v:'done',id});else if(r.pa.length<s.pages.length)show({v:'read',id,p:r.pa.length});else if(r.qa.length<10)show({v:'quiz',id,i:r.qa.length});else show({v:'write',id})}
+
+/* ── 동작 ── */
+app.addEventListener('submit',async e=>{e.preventDefault();
+ const g=$('#g').value.trim(),c=$('#c').value.trim(),n=$('#n').value.trim(),name=$('#nm').value.replace(/\s+/g,'');
+ const bad=![g,c,n].every(x=>/^[1-9]\d?$/.test(x))?'학년, 반, 번호는 숫자로 적어 주세요.':name.length<2?'이름을 두 글자 이상 적어 주세요.':'';
+ if(bad){$('#ee').textContent=bad;return}
+ $('#ee').textContent='';$('#eb').disabled=true;$('#eb').textContent='기록을 찾는 중';
+ try{await enter({g:+g,c:+c,n:+n,name});show({v:'shelf'});toast(Object.values(recs).some(r=>r.t)?name+' 학생, 하던 곳부터 이어서 할 수 있어요.':name+' 학생, 반가워요. 새 도장판을 만들었어요.')}
+ catch(x){$('#ee').textContent=x.message==='nolink'?'아직 저장할 곳이 연결되지 않았습니다. 선생님께 알려 주세요.':'기록을 불러오지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.';$('#eb').disabled=false;$('#eb').textContent='입장하기'}
+});
+/* 기록 보기: 화면에는 버튼이 없고, 주소 끝에 #teacher 를 붙였을 때만 열린다 (구글 설치판에는 없음) */
+async function teacher(){await ready;if(mode==='gas'||mode==='web')return show({v:'enter'});show({v:'teacher',load:1});
+ try{show({v:'teacher',rows:(await store.all()).map(migrate)})}catch(e){const m=String(e.message);show({v:'teacher',err:m.includes('denied')?'이 페이지를 만든 선생님만 볼 수 있습니다.':'기록을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.'})}}
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,s=view.id&&byId(view.id),r=s&&rec(s);
+ if(d.open)return openStory(d.open);
+ if(d.p!==undefined)return show({v:'read',id:view.id,p:+d.p});
+ if(d.c!==undefined){const t=$('#line');t.value=(t.value?t.value+'\n':'')+r.clips[+d.c]+'\n';r.line=t.value;save(s);t.focus();return}
+ if(d.k!==undefined){const k=+d.k;
+  if(view.v==='quiz'){if(r.qa.length!==view.i)return;r.qa.push(k);save(s,1);show(null,1);app.querySelector('.nav .go').focus({preventScroll:true});return}
+  r.cur.push(k);if(k===0){r.pa.push({k:r.cur[0],n:r.cur.length});r.cur=[]}save(s,1);view.q=1;show(null,1);if(k===0)app.querySelector('.nav .go').focus({preventScroll:true});return}
+ switch(d.a){
+  case'shelf':return show({v:'shelf'});
+  case'out':if(dirty.size||busy)pump();ss.set('cr-me',null);ss.set('cr-view',null);me=null;recs={};note='';return show({v:'enter'});
+  case'home':try{history.replaceState(null,'','#')}catch(e){}return show({v:'enter'});
+  case'teacher':return teacher();
+  case'ask':view.q=1;show(null,1);{const h=$('#q h2');h.focus({preventScroll:true});$('#q').scrollIntoView({block:'center'})}return;
+  case'next':return openStory(view.id);
+  case'qn':return view.i<9?show({v:'quiz',id:view.id,i:view.i+1}):show({v:'write',id:view.id});
+  case'edit':return show({v:'write',id:view.id});
+  case'fs+':case'fs-':ls.set('cr-fs',Math.max(15,Math.min(28,fs()+(d.a==='fs+'?2:-2))));return show(null,1);
+  case'submit':{const miss=[['line','마음에 드는 문장이나 장면'],['feel','소감'],['ask','질문']].find(([k])=>r[k].trim().length<5);if(miss){$('#we').textContent=miss[1]+' 칸을 다섯 글자 이상 써 주세요.';$('#'+miss[0]).focus();return}if(!r.stamp)r.stamp=Date.now();save(s,1);return show({v:'done',id:view.id})}
+  case'xl':return excel(b);
+ }});
+app.addEventListener('input',e=>{const i=e.target.id;if(view.v==='write'&&['line','feel','ask'].includes(i)){const s=byId(view.id);rec(s)[i]=e.target.value;$('#we').textContent='';save(s)}if('gcn'.includes(i)&&i)e.target.value=e.target.value.replace(/\D/g,'')});
+app.addEventListener('change',e=>{if(e.target.id==='cf'){view.f=e.target.value;show(null,1)}});
+let picked='';
+document.addEventListener('selectionchange',()=>{if(view.v!=='read')return;const x=getSelection(),t=x.toString().replace(/\s+/g,' ').trim(),box=app.querySelector('.text');const ok=t.length>3&&box&&box.contains(x.anchorNode)&&box.contains(x.focusNode);picked=ok?t.slice(0,300):'';$('#clip').hidden=!ok});
+$('#clip').addEventListener('pointerdown',e=>e.preventDefault());
+$('#clip').addEventListener('click',()=>{if(!picked)return;const s=byId(view.id),r=rec(s);if(r.clips.length>=8)toast('문장은 여덟 개까지 담을 수 있어요.');else{if(!r.clips.includes(picked))r.clips.push(picked);save(s);toast('담았어요. 감상을 쓸 때 꺼내 볼 수 있어요.')}getSelection().removeAllRanges();$('#clip').hidden=true});
+
+/* ── 엑셀 파일 ── */
+function workbook(sheets){
+ const H='http:'+String.fromCharCode(47,47),M=H+'schemas.openxmlformats.org/',X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',en=new TextEncoder();
+ const x=v=>String(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+ const col=i=>{let s='';for(i++;i;i=Math.floor((i-1)/26))s=String.fromCharCode(65+(i-1)%26)+s;return s};
+ const files=[['[Content_Types].xml',X+`<Types xmlns="${M}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],
+ ['_rels/.rels',X+`<Relationships xmlns="${M}package/2006/relationships"><Relationship Id="r1" Type="${M}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+ ['xl/workbook.xml',X+`<workbook xmlns="${M}spreadsheetml/2006/main" xmlns:r="${M}officeDocument/2006/relationships"><sheets>${sheets.map((s,i)=>`<sheet name="${x(s.name)}" sheetId="${i+1}" r:id="r${i+1}"/>`).join('')}</sheets></workbook>`],
+ ['xl/_rels/workbook.xml.rels',X+`<Relationships xmlns="${M}package/2006/relationships">${sheets.map((_,i)=>`<Relationship Id="r${i+1}" Type="${M}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="st" Type="${M}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+ ['xl/styles.xml',X+`<styleSheet xmlns="${M}spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="맑은 고딕"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="맑은 고딕"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F4F9E"/></patternFill></fill></fills><borders count="2"><border/><border><left style="thin"><color rgb="FFC9D3E6"/></left><right style="thin"><color rgb="FFC9D3E6"/></right><top style="thin"><color rgb="FFC9D3E6"/></top><bottom style="thin"><color rgb="FFC9D3E6"/></bottom></border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf/><xf fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf borderId="1" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+ ...sheets.map((s,k)=>['xl/worksheets/sheet'+(k+1)+'.xml',X+`<worksheet xmlns="${M}spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${s.w.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${s.rows.map((r,i)=>`<row r="${i+1}">${r.map((v,j)=>{const a=`r="${col(j)}${i+1}" s="${i?2:1}"`;return v===''||v==null?`<c ${a}/>`:typeof v==='number'?`<c ${a}><v>${v}</v></c>`:`<c ${a} t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`}).join('')}</row>`).join('')}</sheetData><autoFilter ref="A1:${col(s.w.length-1)}${s.rows.length}"/></worksheet>`])];
+ const T=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0}),crc=b=>{let c=-1;for(const v of b)c=T[(c^v)&255]^(c>>>8);return(c^-1)>>>0};
+ const out=[],cen=[];let off=0;const le=(...p)=>new Uint8Array(p.flatMap(([v,n])=>Array.from({length:n},(_,i)=>(v>>>(8*i))&255)));
+ for(const[n,t]of files){const nb=en.encode(n),b=en.encode(t),h=[[20,2],[2048,2],[0,2],[0,2],[33,2],[crc(b),4],[b.length,4],[b.length,4],[nb.length,2],[0,2]];out.push(le([0x04034b50,4],...h),nb,b);cen.push(le([0x02014b50,4],[20,2],...h,[0,2],[0,2],[0,2],[0,4],[off,4]),nb);off+=30+nb.length+b.length}
+ const cl=cen.reduce((a,b)=>a+b.length,0);
+ return new Blob([...out,...cen,le([0x06054b50,4],[0,2],[0,2],[files.length,2],[files.length,2],[cl,4],[off,4],[0,2])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+function buildXlsx(rows){
+ const L=students(rows),h=['학년','반','번호','이름'],w=[6,6,6,11],id=x=>[x.g,x.c,x.n,x.name],each=f=>L.flatMap(x=>STORIES.filter(s=>x.r[s.id]).flatMap(s=>f(x,s,x.r[s.id])));
+ return workbook([
+ {name:'학생별 도장',w:[...w,...STORIES.map(()=>17),8],rows:[[...h,...STORIES.map(s=>s.title),'도장 수'],...L.map(x=>[...id(x),...STORIES.map(s=>status(s,x.r[s.id])),STORIES.filter(s=>x.r[s.id]?.stamp).length])]},
+ {name:'작품별 감상',w:[...w,16,15,10,13,11,46,46,40,36,17,17],rows:[[...h,'작품','상태','읽은 쪽','쪽 문제 첫 시도 정답','퀴즈 점수 (10)','마음에 드는 문장이나 장면','소감','질문','담아 둔 문장','도장 받은 때','마지막 활동'],...each((x,s,r)=>[sheetRow(r)])]},
+ {name:'쪽별 문제',w:[...w,16,6,44,36,36,12,10],rows:[[...h,'작품','쪽','문제','처음 고른 답','정답','첫 시도','시도 횟수'],...each((x,s,r)=>pageRows(r).map(a=>[...id(x),...a]))]},
+ {name:'퀴즈 10문제',w:[...w,16,6,44,36,36,10],rows:[[...h,'작품','번호','문제','고른 답','정답','결과'],...each((x,s,r)=>quizRows(r).map(a=>[...id(x),...a]))]}])}
+async function excel(b){const rows=view.rows.filter(r=>!view.f||r.g+'학년 '+r.c+'반'===view.f),d=new Date(),name='단편소설 활동 기록 '+(view.f||'전체')+' '+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.xlsx',blob=buildXlsx(rows);
+ if(mode==='claude'){try{const dl=await claude.use('downloads');if(!dl)throw{code:'unavailable'};await dl.save({filename:name,data:blob});toast('엑셀 파일을 저장했습니다.')}catch(e){if(e.code!=='declined')toast('이 화면에서는 파일을 저장할 수 없습니다. 컴퓨터 브라우저에서 열어 주세요.')}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9000);toast('엑셀 파일을 내려받았습니다.')}
+window.buildXlsx=buildXlsx;
+
+/* ── 시작: 새로 고침해도 같은 탭이면 하던 화면으로 ── */
+addEventListener('hashchange',()=>{if(location.hash==='#teacher')teacher()});
+(async()=>{let f=null,v=null;if(location.hash==='#teacher'){await ready.catch(()=>{});if(mode!=='gas'&&mode!=='web')return teacher()}try{f=JSON.parse(ss.get('cr-me'));v=JSON.parse(ss.get('cr-view'))}catch(e){}
+ if(!f)return show({v:'enter'});
+ try{await enter(f);show(v&&V[v.v]?v:{v:'shelf'})}catch(e){show({v:'enter'});$('#g').value=f.g;$('#c').value=f.c;$('#n').value=f.n;$('#nm').value=f.name}
+})();
+}
+</script>
+</body>
+</html>
